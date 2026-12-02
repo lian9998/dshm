@@ -1144,6 +1144,9 @@ const DSHM_PLUGIN_PACKAGES = [
   // ArkWeb 计算视图（2026-12-02）：webview_run → 127.0.0.2 计算页（ArkWeb JIT）；
   // 与 UI WebView 分渲染进程（EntryAbility.applyWebMemoryProfile 的 MULTIPLE）。
   { name: '@deepseek-ai/dshm-webcompute', dir: 'dshm-webcompute' },
+  // 静态 loopback 服务（2026-12-02）：serve_node → 现有 Host Node 进程内的静态 HTTP 服务；
+  // 右侧栏浏览器（ArkWeb iframe）可直接打开 127.0.0.1 的返回 URL。
+  { name: '@deepseek-ai/dshm-serve-node', dir: 'dshm-serve-node' },
   // 默认工作区登记（见 cordis.patch.yml ⑧ 与插件头注）：把 ArkTS
   // 认领到的 `Download/<包名>/` 在启动期登记进工作区注册表，使官方 Web UI 的
   // `recentWorkspace()` 选中它 ⇒ "新建会话"默认落在用户可见目录，而不是历史 picker
