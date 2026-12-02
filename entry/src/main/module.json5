@@ -49,18 +49,7 @@
           ],
           "when": "always"
         }
-      },
-      {
-        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING",
-        "reason": "$string:perm_keep_background_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
+      },{
         "name": "ohos.permission.PREPARE_APP_TERMINATE",
         "reason": "$string:perm_prepare_terminate_reason",
         "usedScene": {
@@ -79,18 +68,7 @@
           ],
           "when": "always"
         }
-      },
-      {
-        "name": "ohos.permission.FILE_ACCESS_PERSIST",
-        "reason": "$string:perm_file_access_persist_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
+      },{
         "name": "ohos.permission.CUSTOM_SANDBOX",
         "reason": "$string:perm_custom_sandbox_reason",
         "usedScene": {
@@ -129,111 +107,7 @@
           ],
           "when": "always"
         }
-      },
-      {
-        "name": "ohos.permission.VIBRATE",
-        "reason": "$string:perm_vibrate_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        "name": "ohos.permission.READ_PASTEBOARD",
-        "reason": "$string:perm_read_pasteboard_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        "name": "ohos.permission.READ_WRITE_DOCUMENTS_DIRECTORY",
-        "reason": "$string:perm_documents_directory_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        "name": "ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY",
-        "reason": "$string:perm_download_directory_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        "name": "ohos.permission.READ_WRITE_DESKTOP_DIRECTORY",
-        "reason": "$string:perm_desktop_directory_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        /*
-         * 【2026-11-19 AGC 驳回项①】审核意见要求：按最小化原则，reason 必须填写
-         * 该权限实际使用的功能场景。本条 reason 已改为「用户选择本地任意文件夹作为
-         * 项目工作区后直接读写」；usedScene.when 由 always 收紧为 inuse（仅功能使用时）。
-         *
-         * 【2026-11-21 二次驳回：仍判「应用内未见必须使用此权限的功能场景」】
-         * 补上**会话级授权的完全控制**这一强需求（评审工程师口径）：
-         *   用户选定工作区后，**整段会话**内的编辑/搜索/随包 Python 与构建工具都要持续
-         *   访问该目录**及其全部子目录**（含符号链接、新建/删除/重命名），并且会话恢复或
-         *   应用重启后仍要可用。系统的 picker 只给「单次 / 单文件」授权，覆盖不了目录树、
-         *   覆盖不了多次工具调用、也覆盖不了重启恢复 ⇒ 全盘权限是唯一可行实现。
-         * reason 文案已按此改写（base / en_US 同步）；供 AGC 上传的说明与截图口径见 docs/200。
-         */
-        "name": "ohos.permission.ACCESS_USER_FULL_DISK",
-        "reason": "$string:perm_full_disk_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "inuse"
-        }
-      },
-      {
-        "name": "ohos.permission.MICROPHONE",
-        "reason": "$string:perm_microphone_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        "name": "ohos.permission.GET_NETWORK_INFO",
-        "reason": "$string:perm_get_network_info_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        "name": "ohos.permission.RUNNING_LOCK",
-        "reason": "$string:perm_running_lock_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
+      },{
         "name": "ohos.permission.WINDOW_TOPMOST",
         "reason": "$string:pet_topmost_reason",
         "usedScene": {
@@ -281,21 +155,7 @@
          * 权限面恒 17 条；backgroundModes 是能力声明，由
          * platform/notify/MeetingKeepAlive 在会议开始时按类型申请。
          */
-        "backgroundModes": [
-          "dataTransfer",
-          "audioRecording",
-          /*
-           * PC / 2in1 的计算型后台任务。
-           *
-           * DATA_TRANSFER 按官方约束必须持续更新进度；首次进度超过 10 分钟未更新时，
-           * 系统会主动取消长时任务。MatePad Edge 的实测日志正好在每次启动约 10 分钟后
-           * 出现 `HandleSubscribeOnContinuousTaskStop`，随后进程进入整段冻结。
-           * 本应用后台跑的是 Agent / 模型计算，不是上传下载，因此 PC/2in1 应走
-           * taskKeeping。它仍由 KEEP_BACKGROUND_RUNNING 权限控制，不新增权限。
-           */
-          "taskKeeping"
-        ],
-        "exported": true,
+"exported": true,
         "skills": [
           {
             "entities": [
@@ -384,8 +244,7 @@
         "label": "$string:EntryAbility_label",
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background",
-        "backgroundModes": ["taskKeeping"]
-      },
+},
       {
         "name": "PetAbility",
         "srcEntry": "./ets/entryability/PetAbility.ets",

@@ -25,10 +25,6 @@
       "value": "Connect to the DSHM host you specify (on this device, or a LAN/tunnel address) to exchange sessions and events"
     },
     {
-      "name": "perm_keep_background_reason",
-      "value": "Keep the long-lived connection to the host while in the background so approval and question events are not missed"
-    },
-    {
       "name": "perm_prepare_terminate_reason",
       "value": "Keep running the current task in the background when you click Close on a free-form window"
     },
@@ -239,38 +235,6 @@
     {
       "name": "perm_executable_memory_reason",
       "value": "Provide anonymous executable memory for runtime JIT and the local virtual machine translation cache"
-    },
-    {
-      "name": "perm_vibrate_reason",
-      "value": "Provide light tactile feedback when copying, pasting, or starting and stopping meeting recording; degrade automatically when unavailable"
-    },
-    {
-      "name": "perm_read_pasteboard_reason",
-      "value": "Read plain text from the clipboard only after the user chooses Paste; never read in the background, read images, or upload clipboard content"
-    },
-    {
-      "name": "perm_documents_directory_reason",
-      "value": "After user approval, use projects in the public Documents directory as a workspace for browsing, searching, and editing files"
-    },
-    {
-      "name": "perm_download_directory_reason",
-      "value": "After user approval, import project archives, source trees, and build outputs from the public Download directory as a workspace"
-    },
-    {
-      "name": "perm_desktop_directory_reason",
-      "value": "After user approval, use temporary projects and scripts in the public Desktop directory as a browsable and editable workspace"
-    },
-    {
-      "name": "perm_full_disk_reason",
-      "value": "User-picked session workspace: in-session editing, search, Python/build need continuous read/write on it and all subfolders (incl. symlinks, create/delete/rename) and after restart; per-use grants can't cover one session. Only that workspace; no upload."
-    },
-    {
-      "name": "perm_get_network_info_reason",
-      "value": "Read the current network type and connectivity state so the on-device host can fall back to offline mode instead of waiting for request timeouts"
-    },
-    {
-      "name": "perm_running_lock_reason",
-      "value": "Keep the CPU awake while a long task (core unpack, host startup, package install) runs, so it is not throttled or suspended halfway"
     }
   ]
 }

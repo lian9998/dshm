@@ -25,10 +25,6 @@
       "value": "Connect to the DSHM host you specify (on this device, or a LAN/tunnel address) to exchange sessions and events"
     },
     {
-      "name": "perm_keep_background_reason",
-      "value": "Keep the long-lived connection to the host while in the background so approval and question events are not missed"
-    },
-    {
       "name": "tab_workspaces",
       "value": "Workspaces"
     },
@@ -219,18 +215,6 @@
     {
       "name": "perm_read_pasteboard_reason",
       "value": "Read plain text from the system clipboard only when the user invokes Edit > Paste, then insert it into the focused input; the app never reads the clipboard in the background, reads images, or uploads clipboard contents"
-    },
-    {
-      "name": "perm_vibrate_reason",
-      "value": "Provide subtle haptic feedback when copying, pasting, or starting and stopping meeting recording; gracefully degrade when vibration is unavailable"
-    },
-    {
-      "name": "perm_get_network_info_reason",
-      "value": "Read the current network type and connectivity state so the on-device host can fall back to offline mode instead of waiting for request timeouts"
-    },
-    {
-      "name": "perm_running_lock_reason",
-      "value": "Keep the CPU awake while a long task (core unpack, host startup, package install) runs, so it is not throttled or suspended halfway"
     }
   ]
 }

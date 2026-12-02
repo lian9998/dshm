@@ -25,20 +25,8 @@
       "value": "连接你指定的DSHM Host（本机或局域网/隧道地址）以收发会话与事件"
     },
     {
-      "name": "perm_keep_background_reason",
-      "value": "在后台维持与 Host 的长连接并接收审批/提问事件，避免待决事项被错过"
-    },
-    {
-      "name": "perm_file_access_persist_reason",
-      "value": "持久化用户授权的工作区目录访问，以便跨会话持续读写项目文件"
-    },
-    {
       "name": "perm_store_persist_reason",
       "value": "在应用沙箱的持久存储区保存核心运行时数据，避免每次启动重复解包"
-    },
-    {
-      "name": "perm_microphone_reason",
-      "value": "语音输入需要麦克风：录音在你确认后开始，音频仅用于本机/你配置的服务转写，不写入会话记录"
     },
     {
       "name": "tab_workspaces",
@@ -231,18 +219,6 @@
     {
       "name": "perm_read_pasteboard_reason",
       "value": "用户主动使用“编辑-粘贴”时，读取系统剪贴板中的纯文本并插入当前输入框；不会后台读取、读取图片或上传剪贴板内容"
-    },
-    {
-      "name": "perm_vibrate_reason",
-      "value": "复制、粘贴和会议录音开始或结束时提供轻触反馈，帮助用户确认操作完成；设备无振动能力时自动降级"
-    },
-    {
-      "name": "perm_get_network_info_reason",
-      "value": "读取当前网络类型与连通状态，便于本地宿主在离线时直接降级，而不是等待请求超时"
-    },
-    {
-      "name": "perm_running_lock_reason",
-      "value": "解包核心、启动宿主、安装插件等长任务执行期间保持 CPU 不休眠，避免中途被系统降频或挂起"
     }
   ]
 }

@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * 门禁：当前三端权限面固定为 **entry 19 条 / phone 9 条**。
+ * 门禁：当前三端权限面固定为 **entry 8 条 / phone 3 条**。
  *
  * 【为什么要有这条】权限面在本仓翻覆过好几轮：`docs/142` §7 撤过三条 `system_basic` 受限条目、
  * `docs/143`/`docs/144` 又各自加回一条（"撤哪条瘫哪块"），最后用户拍板 ——
- * **（历史口径已作废）**当时拍板「恒 8 条」；当前 **entry 19 / phone 9**（见 `AGENTS.md`）。
+ * **（历史口径已作废）**当时拍板「恒 8 条」；当前 **entry 8 / phone 3**（文件面与后台/麦克风已清零）。
  * 屡次往复的代价不只是"多两行声明"：多一条没有审批的
  * `system_basic`/`system_core`，整包会在设备侧按 `PERMISSION_ACL_RULE` **拒装**（`docs/142` §1），
  * 而"撤一条"的代价是宿主域掉档、数据区里的 ELF 全 `EPERM`（`docs/143`/`docs/144`）。
  * 所以这条门禁的判据是**逐条、逐位**的：多一条红、少一条红、改一条红、换一句 reason 也红。
  *
  * 【判据（三条，全离线）】
- *   ① `entry/src/main/module.json5` 的 `requestPermissions` **恰好 19 条**，且与本文的
+ *   ① `entry/src/main/module.json5` 的 `requestPermissions` **恰好 8 条**，且与本文的
  *      `EXPECTED` **顺序逐条相等**（顺序变了说明有人动过数组 —— 值得人看一眼，不该静默过去）。
  *      每条还必须有 `reason: "$string:<key>"`，且该 key 在 `base/element/string.json` 里
  *      **真实存在且非空**（防"声明的 reason 指向不存在的字符串"这种装得上但解释不了的情况）。
- *   ② `base/element/string.json` 里 `perm_*` 键的集合 **必须恰好等于**上面 19 条引用到的那些 ——
+ *   ② `base/element/string.json` 里 `perm_*` 键的集合 **必须恰好等于**上面 8 条引用到的那些 ——
  *      **不留孤儿**（历史上撤条目时留下过三条孤儿 reason 字符串，是"以后要加回"的引线）。
  *   ③ 全仓文本不得回补未获批的全盘权限；历史申请文档保留原文作为审计记录。
  *
@@ -58,37 +58,24 @@ const MODULE_JSON5 = MODULES.entry.moduleJson5
 const STRING_JSON = MODULES.entry.stringJson
 
 /**
- * entry 固定 19 条，**顺序也钉住**。其中 8 条 ACL 与发布 Profile 的
+ * entry 固定 8 条，**顺序也钉住**。其中 8 条 ACL 与发布 Profile 的
  * `allowed-acls` 对齐；CUSTOM_SANDBOX 是原生 PTY / ELF / Python 进入动态
  * 沙箱执行域的前提，不能当成「多余条目」删除；按旧 8 条口径回退会直接删掉它。
  */
 const EXPECTED = [
   'ohos.permission.INTERNET',
-  'ohos.permission.KEEP_BACKGROUND_RUNNING',
   'ohos.permission.PREPARE_APP_TERMINATE',
   'ohos.permission.ALLOW_EXTERNAL_NATIVE_CODE',
-  'ohos.permission.FILE_ACCESS_PERSIST',
   'ohos.permission.CUSTOM_SANDBOX',
   'ohos.permission.kernel.IGNORE_LIBRARY_VALIDATION',
   'ohos.permission.kernel.EXEMPT_ANONYMOUS_EXECUTABLE_MEMORY',
   'ohos.permission.STORE_PERSISTENT_DATA',
-  'ohos.permission.VIBRATE',
-  'ohos.permission.READ_PASTEBOARD',
-  'ohos.permission.READ_WRITE_DOCUMENTS_DIRECTORY',
-  'ohos.permission.READ_WRITE_DOWNLOAD_DIRECTORY',
-  'ohos.permission.READ_WRITE_DESKTOP_DIRECTORY',
-  /* 2026-11-11：AGC 已批（Profile DSHM1109Release.p7b 的 allowed-acls 含本条） */
-  'ohos.permission.ACCESS_USER_FULL_DISK',
-  'ohos.permission.MICROPHONE',
-  /* 2026-11-02 第一批：两条 normal（安装即授，无需 ACL） */
-  'ohos.permission.GET_NETWORK_INFO',
-  'ohos.permission.RUNNING_LOCK',
-  /* 2026-11-20：dsh-pet 桌面宿主置顶（normal/system_grant，PC/2in1）。 */
+  /* 2026-12-02：文件面清零；WINDOW_TOPMOST 仍由 dsh-pet 使用。 */
   'ohos.permission.WINDOW_TOPMOST',
 ]
 
 /**
- * phone 固定 9 条，**顺序也钉住**。
+ * phone 固定 3 条，**顺序也钉住**。
  *
  * 【与 entry 的差异都是有原因的，不是遗漏】
  *   · 没有 `PREPARE_APP_TERMINATE` / `ALLOW_EXTERNAL_NATIVE_CODE` / `CUSTOM_SANDBOX` /
@@ -96,18 +83,13 @@ const EXPECTED = [
  *     宿主域路线（终端走 guest VM），也不外开目录选择器；
  *   · 没有 `MICROPHONE`？**有**（会议模式与听写都在 phone 上）；
  *   · `STORE_PERSISTENT_DATA` 与 `VIBRATE` 都在原始用途里（entry 侧也有，并非 phone 独有）。
- * 改动这一组必须有 `docs/` 里的新依据，并同步 AGENTS.md 的「phone 恒 9 条」。
+ * 改动这一组必须有 `docs/` 里的新依据，并同步 AGENTS.md 的「phone 恒 3 条」。
  */
 const PHONE_EXPECTED = [
   'ohos.permission.INTERNET',
-  'ohos.permission.KEEP_BACKGROUND_RUNNING',
-  'ohos.permission.FILE_ACCESS_PERSIST',
   'ohos.permission.STORE_PERSISTENT_DATA',
-  'ohos.permission.VIBRATE',
+  /* 长文本粘贴需要完整剪贴板读取；只在用户点「粘贴」时申请。 */
   'ohos.permission.READ_PASTEBOARD',
-  'ohos.permission.MICROPHONE',
-  'ohos.permission.GET_NETWORK_INFO',
-  'ohos.permission.RUNNING_LOCK',
 ]
 
 /** 未获批准的全盘路径权限（片段拼接 ⇒ 本文件源码里没有完整字面量）。 */
@@ -274,25 +256,12 @@ function readStringEntries(stringJson = STRING_JSON) {
 function selfTest() {
   const reasonKeys = [
     'perm_internet_reason',
-    'perm_keep_background_reason',
     'perm_prepare_terminate_reason',
     'perm_external_native_reason',
-    'perm_file_access_persist_reason',
     'perm_custom_sandbox_reason',
     'perm_ignore_library_validation_reason',
     'perm_executable_memory_reason',
     'perm_store_persist_reason',
-    'perm_vibrate_reason',
-    'perm_read_pasteboard_reason',
-    'perm_documents_directory_reason',
-    'perm_download_directory_reason',
-    'perm_desktop_directory_reason',
-    /* 2026-11-12：405 把 entry 升到 18 条（全盘），此处样本必须同步，否则「真条数」用例自己就红 */
-    'perm_full_disk_reason',
-    'perm_microphone_reason',
-    'perm_get_network_info_reason',
-    'perm_running_lock_reason',
-    /* 2026-11-20：第 19 条 WINDOW_TOPMOST 的 reason（自检样本必须同步，否则「真条数」用例自红） */
     'perm_pet_topmost_reason',
   ]
   const strEntries = new Map(reasonKeys.map((key) => [key, 'x']))
@@ -305,12 +274,12 @@ function selfTest() {
 
   const good = synth(EXPECTED)
   const cases = [
-    { name: '真·19 条（必须判绿）', text: good, want: 0 },
-    { name: '少一条（删 MICROPHONE ⇒ 必须判红）', text: synth(EXPECTED.slice(0, EXPECTED.length - 1)), want: 1 },
-    { name: '多一条（加第 20 条 ⇒ 必须判红）', text: synth([...EXPECTED, 'ohos.permission.MANAGE_MISSIONS']), want: 1 },
+    { name: 'entry 真·8 条（必须判绿）', text: good, want: 0 },
+    { name: 'entry 少一条 ⇒ 必须判红', text: synth(EXPECTED.slice(0, EXPECTED.length - 1)), want: 1 },
+    { name: 'entry 多一条 ⇒ 必须判红', text: synth([...EXPECTED, 'ohos.permission.MANAGE_MISSIONS']), want: 1 },
     {
-      name: '换一条（KEEP_BACKGROUND_RUNNING → 别的 ⇒ 必须判红）',
-      text: synth(EXPECTED.map((n) => (n === 'ohos.permission.KEEP_BACKGROUND_RUNNING' ? 'ohos.permission.RUNNING_LOCK' : n))),
+      name: 'entry 换一条 ⇒ 必须判红',
+      text: synth(EXPECTED.map((n) => (n === 'ohos.permission.WINDOW_TOPMOST' ? 'ohos.permission.INTERNET' : n))),
       want: 1,
     },
     { name: '全盘权限冒充受控 ACL ⇒ 必须判红', text: synth([...EXPECTED.slice(0, 7), RETIRED[0]]), want: 1 },
@@ -334,21 +303,19 @@ function selfTest() {
    * 2026-11-04：17/9 收口后又漏了 GET_NETWORK_INFO / RUNNING_LOCK，自检再次判红。
    */
   const phoneStrEntries = new Map([
-    ['perm_internet_reason', 'x'], ['perm_keep_background_reason', 'x'],
-    ['perm_file_access_persist_reason', 'x'], ['perm_store_persist_reason', 'x'],
-    ['perm_vibrate_reason', 'x'], ['perm_read_pasteboard_reason', 'x'],
-    ['perm_microphone_reason', 'x'],
-    ['perm_get_network_info_reason', 'x'], ['perm_running_lock_reason', 'x'],
+    ['perm_internet_reason', 'x'],
+    ['perm_store_persist_reason', 'x'],
+    ['perm_read_pasteboard_reason', 'x'],
   ])
   const phoneSynth = (names) => synth(names, (i) => [...phoneStrEntries.keys()][i])
   const phoneCases = [
-    { name: 'phone 真·9 条（必须判绿）', text: phoneSynth(PHONE_EXPECTED), want: 0 },
-    { name: 'phone 少一条（删 RUNNING_LOCK ⇒ 必须判红）', text: phoneSynth(PHONE_EXPECTED.slice(0, -1)), want: 1 },
-    { name: 'phone 多一条（加第 10 条 ⇒ 必须判红）', text: phoneSynth([...PHONE_EXPECTED, 'ohos.permission.ACCESS_BLUETOOTH']), want: 1 },
+    { name: 'phone 真·3 条（必须判绿）', text: phoneSynth(PHONE_EXPECTED), want: 0 },
+    { name: 'phone 少一条 ⇒ 必须判红', text: phoneSynth(PHONE_EXPECTED.slice(0, -1)), want: 1 },
+    { name: 'phone 多一条 ⇒ 必须判红', text: phoneSynth([...PHONE_EXPECTED, 'ohos.permission.ACCESS_BLUETOOTH']), want: 1 },
     {
-      name: 'phone 换序（VIBRATE 与 READ_PASTEBOARD 对调 ⇒ 必须判红）',
-      text: phoneSynth(PHONE_EXPECTED.map((n) => (n === 'ohos.permission.VIBRATE' ? 'ohos.permission.READ_PASTEBOARD'
-        : n === 'ohos.permission.READ_PASTEBOARD' ? 'ohos.permission.VIBRATE' : n))),
+      name: 'phone 换序 ⇒ 必须判红',
+      text: phoneSynth(PHONE_EXPECTED.map((n) => (n === 'ohos.permission.INTERNET' ? 'ohos.permission.READ_PASTEBOARD'
+        : n === 'ohos.permission.READ_PASTEBOARD' ? 'ohos.permission.INTERNET' : n))),
       want: 1,
     },
   ]
@@ -374,13 +341,13 @@ function selfTest() {
     console.error(`\n❌ 自检失败：${failed} 个变异体没判对。`)
     process.exit(1)
   }
-  console.log('\n✅ 自检通过：entry/phone 的少一条 / 加一条 / 换序 / 禁用条目 / 坏 reason / 禁用标识符 全部判红，真·19/9 条判绿。')
+  console.log('\n✅ 自检通过：entry/phone 的少一条 / 加一条 / 换序 / 禁用条目 / 坏 reason / 禁用标识符 全部判红，真·8/3 条判绿。')
   process.exit(0)
 }
 
 if (process.argv.includes('--self-test')) selfTest()
 
-console.log('# 门禁：entry 19 条 / phone 9 条\n')
+console.log('# 门禁：entry 8 条 / phone 3 条\n')
 
 /*
  * 两个模块各判各的：EXPECTED 条目不同、reason 字符串在不同 string.json 里，
@@ -446,5 +413,5 @@ if (problems.length === 0 && banned.length === 0) {
 }
 for (const p of problems) console.error(`❌ ${p}`)
 for (const b of banned) console.error(`❌ ${b.rel}：出现了已永久删除的受限条目 ${b.name}`)
-console.error('\n   当前权限面固定为 entry 19 / phone 9；不能声明未获批准的额外 ACL。')
+console.error('\n   当前权限面固定为 entry 8 / phone 3；不能声明未获批准的额外 ACL。')
 process.exit(1)

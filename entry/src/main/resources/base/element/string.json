@@ -25,10 +25,6 @@
       "value": "连接你指定的DSHM Host（本机或局域网/隧道地址）以收发会话与事件"
     },
     {
-      "name": "perm_keep_background_reason",
-      "value": "在后台维持与 Host 的长连接并接收审批/提问事件，避免待决事项被错过"
-    },
-    {
       "name": "perm_prepare_terminate_reason",
       "value": "在自由窗口（PC/平板）上点关闭时改为退到后台继续运行正在执行的任务；需要该权限才能接到系统的关闭回调"
     },
@@ -37,16 +33,8 @@
       "value": "本应用为开发工具（AI 编程助手宿主），其内置的核心运行时随包携带原生扩展模块与辅助可执行文件，需要在本应用数据目录内加载和运行它们"
     },
     {
-      "name": "perm_file_access_persist_reason",
-      "value": "持久化用户授权的工作区目录访问，以便跨会话持续读写项目文件"
-    },
-    {
       "name": "perm_store_persist_reason",
       "value": "在应用沙箱的持久存储区保存核心运行时数据，避免每次启动重复解包"
-    },
-    {
-      "name": "perm_microphone_reason",
-      "value": "语音输入需要麦克风：录音在你确认后开始，音频仅用于本机/你配置的服务转写，不写入会话记录"
     },
     {
       "name": "tab_workspaces",
@@ -255,38 +243,6 @@
     {
       "name": "perm_executable_memory_reason",
       "value": "为核心运行时 JIT 与本地虚拟机翻译缓存申请匿名可执行内存，避免降级到解释执行"
-    },
-    {
-      "name": "perm_vibrate_reason",
-      "value": "复制、粘贴和会议录音开始或结束时提供轻触反馈，帮助用户确认操作完成；设备无振动能力时自动降级"
-    },
-    {
-      "name": "perm_read_pasteboard_reason",
-      "value": "用户主动执行粘贴时读取剪贴板纯文本并插入当前输入框；不会后台读取、读取图片或上传剪贴板内容"
-    },
-    {
-      "name": "perm_documents_directory_reason",
-      "value": "用户授权后，可将公共 Documents 目录中的项目作为工作区，在应用内浏览、搜索和编辑文件"
-    },
-    {
-      "name": "perm_download_directory_reason",
-      "value": "用户授权后，可直接导入公共 Download 目录中的项目压缩包、源码和构建产物作为工作区"
-    },
-    {
-      "name": "perm_desktop_directory_reason",
-      "value": "用户授权后，可将公共 Desktop 目录中的临时项目和脚本作为工作区进行浏览和编辑"
-    },
-    {
-      "name": "perm_full_disk_reason",
-      "value": "用户将本地文件夹选定为会话工作区后，该会话内的文件浏览与编辑、全文搜索、Python 及构建工具需对已授权目录及其全部子目录持续读写（含符号链接、新建/删除/重命名），并在会话恢复或应用重启后继续可用；系统的单次/单文件授权无法覆盖整段会话的完全访问，故需全盘文件权限。仅访问用户主动选择的工作区，不上传、不读取其他目录。"
-    },
-    {
-      "name": "perm_get_network_info_reason",
-      "value": "读取当前网络类型与连通状态，便于本地宿主在离线时直接降级，而不是等待请求超时"
-    },
-    {
-      "name": "perm_running_lock_reason",
-      "value": "解包核心、启动宿主、安装插件等长任务执行期间保持 CPU 不休眠，避免中途被系统降频或挂起"
     },
     {
       "name": "pet_topmost_reason",

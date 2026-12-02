@@ -49,30 +49,7 @@
           ],
           "when": "always"
         }
-      },
-      
-      
-      {
-        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING",
-        "reason": "$string:perm_keep_background_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        "name": "ohos.permission.FILE_ACCESS_PERSIST",
-        "reason": "$string:perm_file_access_persist_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
+      },{
         "name": "ohos.permission.STORE_PERSISTENT_DATA",
         "reason": "$string:perm_store_persist_reason",
         "usedScene": {
@@ -108,20 +85,7 @@
        *     ⇒ 手持档 VM 那条通道走 **TCI 解释档**（`docs/154`），不是 JIT 档。
        *
        * 改动本数组后**必跑** `node tools/check-permission-surface.mjs`（CI 里也有一步）。
-       */
-      {
-        // 复制、粘贴和会议录音开始/结束时的轻触反馈。normal / system_grant，
-        // 不弹运行时授权框；无马达或系统关闭触感时由业务侧静默降级。
-        "name": "ohos.permission.VIBRATE",
-        "reason": "$string:perm_vibrate_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "inuse"
-        }
-      },
-      {
+       */{
         // “编辑 → 粘贴”会读取系统剪贴板纯文本。该权限是 system_basic / user_grant：
         // 必须同时有 AGC ACL 审批、Profile allowed-acls、manifest 声明和运行时授权。
         "name": "ohos.permission.READ_PASTEBOARD",
@@ -132,35 +96,7 @@
           ],
           "when": "inuse"
         }
-      },
-      {
-        // 语音输入（实验）：官方语音 UI 走浏览器 `navigator.mediaDevices.getUserMedia`，
-        // 录音发生在**内嵌 Web 组件**里，所以除了这里声明，还必须在 `Web()` 上挂
-        // `onPermissionRequest` 把 AUDIO_CAPTURE 放行（两件事缺一不可）：
-        //   ① 声明了但没挂回调 ⇒ WebView 一律 deny()，网页侧拿不到麦克风；
-        //   ② 挂了回调但没声明 ⇒ 系统层没有该权限，回调放行也会在底层失败。
-        // 该权限是 `user_grant`/`NORMAL`（非 system 权限），普通应用走运行时弹窗即可。
-        "name": "ohos.permission.MICROPHONE",
-        "reason": "$string:perm_microphone_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "inuse"
-        }
-      },
-    
-      {
-        "name": "ohos.permission.GET_NETWORK_INFO",
-        "reason": "$string:perm_get_network_info_reason",
-        "usedScene": { "abilities": ["EntryAbility"], "when": "always" }
-      },
-      {
-        "name": "ohos.permission.RUNNING_LOCK",
-        "reason": "$string:perm_running_lock_reason",
-        "usedScene": { "abilities": ["EntryAbility"], "when": "always" }
-      }
-    ],
+      },],
     "abilities": [
       {
         "name": "EntryAbility",
@@ -190,10 +126,7 @@
          * 为什么它是必须的：窗口或页面不可见但任务仍在运行时，没有它进程会被挂起，
          * 连接与任务随之中断。
          */
-        "backgroundModes": [
-          "dataTransfer"
-        ],
-        "exported": true,
+"exported": true,
         "skills": [
           {
             "entities": [
