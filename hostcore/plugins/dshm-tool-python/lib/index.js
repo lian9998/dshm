@@ -249,7 +249,7 @@ function apply(ctx) {
   ctx.tools.register(defineTool({
     name: 'python',
     description: 'Run Python 3.12 in this app\'s embedded interpreter, inside the host process — '
-      + 'without a shell or subprocess. Use it for parsing, calculation, and transforming files '
+      + 'without a shell or subprocess. Use it for stdlib parsing, glue, and transforming files '
       + 'in the workspace when a shell is unavailable or too heavy. Give either `code` (a short inline '
       + `snippet, <= ${MAX_INLINE_CODE_CHARS} characters) or \`file\` (a .py path inside this app's sandbox / home tree) `
       + `plus optional \`args\`. The encoded GET request target (including token, path, timeout and code/argv) is limited to ${MAX_REQUEST_TARGET_BYTES} bytes. `
@@ -258,6 +258,12 @@ function apply(ctx) {
       + 'There is no subprocess inside Python (fork/exec is denied by '
       + 'the tool boundary), network access follows the device policy, and a long-running program blocks the '
       + 'host event loop until the timeout fires (default 120s, max 300s, rc 124 on timeout). '
+      + 'Performance: this is CPython in the jitless Host, so numeric/loop-heavy work is much slower than the same '
+      + 'work in `webview_run` (ArkWeb JIT). Prefer Python for stdlib parsing/glue and JavaScript for compute. '
+      + 'Packages: no third-party packages are preinstalled in this build — the standard library is the reliable '
+      + 'baseline. C-extension packages (numpy, Pillow/PIL, lxml, the pandas binary stack, OpenCV) are absent and '
+      + 'generally fail to load; arbitrary `pip install`/network package installation is not guaranteed. Check '
+      + 'imports before relying on them; use `webview_run`, browser APIs, or built-in tools when a package is missing. '
       // 【2026-10-18 内测闪退】ctypes 手工调用 native 库（例如 libzstd 流式解压）一旦崩在 native 层，
       // 会把整个 Host 进程带走（Python 层来不及抛异常，日志也可能只剩心跳断档）。工具描述里必须
       // 把这条边界说清：能用内置工具读的东西不要用 ctypes 硬解。

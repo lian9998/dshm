@@ -42,6 +42,7 @@ const DESCRIPTION = [
   '`code` is an async function body: top-level `await` works, `return` sets the completion value, and `console.log/info/warn/error` output is captured.',
   'Output is capped at 64K characters and the completion at 4K; typed arrays are summarized. A runaway synchronous loop is terminated at `timeout_ms` and fails the call.',
   'For binary data use the provided `readFile(path)` and `writeFile(path, bytes)` helpers instead of console output: paths must be under the workspace (Download/<bundle>) or DSHM_HOME. Image decode/encode (for example PNG to JPEG with OffscreenCanvas) belongs in the worker and should return only sizes and metadata.',
+  'This page has no external network access: its CSP is `connect-src \'self\'`, so `fetch` and `importScripts` to a CDN URL will fail. To use a CDN min.js, first download it with the host-side `web_fetch` tool into the workspace, then in `code` use `readFile()` plus `new AsyncFunction(...)`/`eval` to execute it. Pin the URL and verify a SHA-256 before running; downloaded code executes with this page origin and token, so treat it as untrusted. For large or binary downloads, use a host-side download path rather than `web_fetch`, which is text-oriented and may cap response size.',
 ].join(' ');
 
 function timeoutOf(value) {
