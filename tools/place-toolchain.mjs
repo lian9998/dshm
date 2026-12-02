@@ -179,11 +179,12 @@ if (!existsSync(src)) {
 copyFileSync(src, join(DEST, 'python', PY_NAME));
 console.log(`placed   : python/${PY_NAME}  (${(statSync(join(DEST, 'python', PY_NAME)).size / 1048576).toFixed(1)}MB)`);
 
-const pkgs = readdirSync(GIT_SRC).filter((n) => n.endsWith('.tar.gz')).sort();
+const pkgs = existsSync(GIT_SRC)
+  ? readdirSync(GIT_SRC).filter((n) => n.endsWith('.tar.gz')).sort()
+  : [];
 if (pkgs.length === 0) {
-  console.error(`place-toolchain: ${GIT_SRC} 下没有 tar.gz 归档
+  console.error(`place-toolchain: ${GIT_SRC} 下没有 tar.gz 归档，跳过 git
   取法：见 docs/device-validation.md 工具链批次（Alpine v3.21 main aarch64，git-2.47.3-r0 闭包）`);
-  process.exit(1);
 }
 for (const name of pkgs) {
   copyFileSync(join(GIT_SRC, name), join(DEST, 'git', name));
@@ -462,6 +463,18 @@ if (pyMembers.size !== 1) {
   process.exit(1);
 }
 console.log(`dest     : ${DEST}`);
+
+/*
+ * libpython 的**唯一**消费者是共享 HSP：python_runner 从
+ * <bundle>/libs/arm64/libpython3.12.so.1.0 dlopen。历史上这段只校验、不落盘，
+ * 结果 HSP 缺 libpython，python 工具永远停在 stdlib/bridge 不可用。
+ * entry/libs 仍然不放（由 check-mobile-upgrade-migration 守着）。
+ */
+const HSP_LIBS = join(ROOT, 'hostruntime', 'libs', 'arm64-v8a');
+mkdirSync(HSP_LIBS, { recursive: true });
+writeFileSync(join(HSP_LIBS, 'libpython3.12.so.1.0'),
+  pyMembers.get('python/lib/libpython3.12.so.1.0'), { mode: 0o755 });
+console.log('placed   : hostruntime/libs/arm64-v8a/libpython3.12.so.1.0');
 
 /*
  * 【2026-11-02 移除：不再把 libpython 写进 entry/libs】
