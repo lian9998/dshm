@@ -58,47 +58,7 @@
           ],
           "when": "always"
         }
-      },
-      {
-        "name": "ohos.permission.ALLOW_EXTERNAL_NATIVE_CODE",
-        "reason": "$string:perm_external_native_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
       },{
-        "name": "ohos.permission.CUSTOM_SANDBOX",
-        "reason": "$string:perm_custom_sandbox_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        "name": "ohos.permission.kernel.IGNORE_LIBRARY_VALIDATION",
-        "reason": "$string:perm_ignore_library_validation_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
-        "name": "ohos.permission.kernel.EXEMPT_ANONYMOUS_EXECUTABLE_MEMORY",
-        "reason": "$string:perm_executable_memory_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      },
-      {
         "name": "ohos.permission.STORE_PERSISTENT_DATA",
         "reason": "$string:perm_store_persist_reason",
         "usedScene": {

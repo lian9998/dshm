@@ -29,10 +29,6 @@
       "value": "在自由窗口（PC/平板）上点关闭时改为退到后台继续运行正在执行的任务；需要该权限才能接到系统的关闭回调"
     },
     {
-      "name": "perm_external_native_reason",
-      "value": "本应用为开发工具（AI 编程助手宿主），其内置的核心运行时随包携带原生扩展模块与辅助可执行文件，需要在本应用数据目录内加载和运行它们"
-    },
-    {
       "name": "perm_store_persist_reason",
       "value": "在应用沙箱的持久存储区保存核心运行时数据，避免每次启动重复解包"
     },
@@ -231,18 +227,6 @@
     {
       "name": "form_description",
       "value": "当前会话进度 + 账户余额；余额不可用时显示 token 用量"
-    },
-    {
-      "name": "perm_custom_sandbox_reason",
-      "value": "作为本地开发工具，在动态沙箱执行域中运行随包分发的已签名 git、rg、shell 与 Python 等工具"
-    },
-    {
-      "name": "perm_ignore_library_validation_reason",
-      "value": "加载本地开发工具和插件携带的原生共享库，支持未经过系统库签名校验的随包模块"
-    },
-    {
-      "name": "perm_executable_memory_reason",
-      "value": "为核心运行时 JIT 与本地虚拟机翻译缓存申请匿名可执行内存，避免降级到解释执行"
     },
     {
       "name": "pet_topmost_reason",
