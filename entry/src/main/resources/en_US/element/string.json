@@ -223,6 +223,10 @@
     {
       "name": "form_description",
       "value": "Session progress and balance; token usage when balance is unavailable"
+    },
+    {
+      "name": "perm_read_pasteboard_reason",
+      "value": "Read plain text from the system clipboard, only when the user explicitly taps Paste"
     }
   ]
 }

@@ -231,6 +231,10 @@
     {
       "name": "pet_topmost_reason",
       "value": "用于让 dsh-pet 桌面宠物窗口保持在其他应用窗口之上"
+    },
+    {
+      "name": "perm_read_pasteboard_reason",
+      "value": "读取系统剪贴板中的纯文本，仅在用户主动点击「粘贴」时使用"
     }
   ]
 }

@@ -209,9 +209,10 @@ if (existsSync(BETA_ENTRY)) {
   const entryPerms = (entryModule.module?.requestPermissions ?? []).map((p) => p.name);
   check(entryModule.app?.bundleName === 'com.dshm.dshmbeta'
     && String(entryModule.app?.versionCode) === '1010007'
-    && entryPerms.length === 4
+    && entryPerms.length === 5
+    && entryPerms.includes('ohos.permission.READ_PASTEBOARD')
     && entryPerms.includes('ohos.permission.WINDOW_TOPMOST'),
-  'beta 桌面/平板 HAP 保留 4 条权限面');
+  'beta 桌面/平板 HAP 保留 5 条权限面');
 }
 for (const hap of [BETA_PHONE, BETA_ENTRY]) {
   if (!existsSync(hap)) continue;
