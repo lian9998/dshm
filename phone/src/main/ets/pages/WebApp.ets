@@ -4090,6 +4090,8 @@ struct WebApp {
   @State workspaceBrowserPath: string = '';
   @State workspaceBrowserDirs: string[] = [];
   @State workspaceBrowserNote: string = '';
+  /** 新建目录名输入框；空串 = 未输入，不落盘任何默认名字。 */
+  @State workspaceBrowserNewName: string = '';
   /** 等待内置浏览器把结果回传给 Web 侧 pick()；生命周期与浮层一一对应。 */
   private workspaceBrowserResolver: ((result: WorkspaceBrowserPickResult) => void) | undefined = undefined;
 
@@ -4117,6 +4119,7 @@ struct WebApp {
     this.workspaceBrowserRootIndex = 0;
     this.workspaceBrowserPath = roots[0].path;
     this.workspaceBrowserNote = note;
+    this.workspaceBrowserNewName = '';
     this.workspaceBrowserOpen = true;
     this.workspaceBrowserList();
     this.dirPickerBridge.writeDiagMarkerPublic('diag-workspace-browser-open',
@@ -4159,12 +4162,14 @@ struct WebApp {
     this.workspaceBrowserRootIndex = index;
     this.workspaceBrowserPath = this.workspaceBrowserRoots[index].path;
     this.workspaceBrowserNote = '';
+    this.workspaceBrowserNewName = '';
     this.workspaceBrowserList();
   }
 
   private workspaceBrowserEnter(name: string): void {
     this.workspaceBrowserPath = `${this.workspaceBrowserPath}/${name}`;
     this.workspaceBrowserNote = '';
+    this.workspaceBrowserNewName = '';
     this.workspaceBrowserList();
   }
 
@@ -4184,15 +4189,91 @@ struct WebApp {
     this.workspaceBrowserList();
   }
 
-  private workspaceBrowserCreate(): void {
-    const now: Date = new Date();
-    const stamp: string = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`
-      + `${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}`
-      + `${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
-    const path: string = `${this.workspaceBrowserPath}/工作区-${stamp}`;
+  /**
+   * 从用户空间导入文件到当前应用工作区。
+   *
+   * 没有 FILE_ACCESS_PERSIST 后，picker 的授权只活这一次进程；所以这里
+   * 选完立刻把字节复制进应用自己的目录，之后 Node/agent 只碰应用路径。
+   * 复制失败的单条不影响其余文件。
+   */
+  private async workspaceBrowserImport(): Promise<void> {
+    const ctx = this.getUIContext().getHostContext();
+    if (ctx === undefined) {
+      this.workspaceBrowserNote = '导入失败：没有宿主上下文。';
+      return;
+    }
+    const docPicker = new picker.DocumentViewPicker(ctx as common.UIAbilityContext);
+    const options = new picker.DocumentSelectOptions();
+    options.selectMode = picker.DocumentSelectMode.FILE;
+    options.maxSelectNumber = 20;
+    let uris: string[] = [];
     try {
+      uris = await docPicker.select(options);
+    } catch (err) {
+      this.workspaceBrowserNote = `导入取消或失败：${(err as Error).message}`;
+      return;
+    }
+    if (uris.length === 0) {
+      return;
+    }
+    let copied: number = 0;
+    for (let i: number = 0; i < uris.length; i++) {
+      let src: fileIo.File | undefined = undefined;
+      let dst: fileIo.File | undefined = undefined;
+      try {
+        const uri: string = uris[i];
+        const sourcePath: string = new fileUri.FileUri(uri).path;
+        let name: string = sourcePath.substring(sourcePath.lastIndexOf('/') + 1);
+        if (name.length === 0) {
+          name = `import-${Date.now()}-${i}`;
+        }
+        let target: string = `${this.workspaceBrowserPath}/${name}`;
+        if (fileIo.accessSync(target)) {
+          const dot: number = name.lastIndexOf('.');
+          const stem: string = dot > 0 ? name.substring(0, dot) : name;
+          const ext: string = dot > 0 ? name.substring(dot) : '';
+          target = `${this.workspaceBrowserPath}/${stem}-${Date.now()}${ext}`;
+        }
+        src = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+        dst = fileIo.openSync(target, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
+        fileIo.copyFileSync(src.fd, dst.fd);
+        copied += 1;
+      } catch (err) {
+        hilog.warn(DOMAIN, TAG, '导入文件失败：%{public}s', (err as Error).message);
+      } finally {
+        if (src !== undefined) {
+          try { fileIo.closeSync(src); } catch (closeErr) { /* 已关闭/已失效 */ }
+        }
+        if (dst !== undefined) {
+          try { fileIo.closeSync(dst); } catch (closeErr) { /* 已关闭/已失效 */ }
+        }
+      }
+    }
+    this.workspaceBrowserNote = `已导入 ${copied}/${uris.length} 个文件到当前目录。`;
+    this.workspaceBrowserList();
+  }
+
+  private workspaceBrowserCreate(): void {
+    const raw: string = this.workspaceBrowserNewName.trim();
+    if (raw.length === 0) {
+      this.workspaceBrowserNote = '请先输入目录名称。';
+      return;
+    }
+    // 只做文件名层面的收敛；不替用户猜一个带时间戳的名字。
+    const name: string = raw.replace(/[\\/:*?"<>|]/g, '-').replace(/[. ]+$/, '');
+    if (name.length === 0 || name === '.' || name === '..') {
+      this.workspaceBrowserNote = '目录名称无效。';
+      return;
+    }
+    const path: string = `${this.workspaceBrowserPath}/${name}`;
+    try {
+      if (fileIo.accessSync(path)) {
+        this.workspaceBrowserNote = `已存在同名目录：${name}`;
+        return;
+      }
       fileIo.mkdirSync(path);
       this.workspaceBrowserPath = path;
+      this.workspaceBrowserNewName = '';
       this.workspaceBrowserNote = '';
       this.workspaceBrowserList();
     } catch (err) {
@@ -6832,6 +6913,24 @@ struct WebApp {
             .fontColor($r('sys.color.warning'))
             .width('100%')
         }
+
+        TextInput({ text: this.workspaceBrowserNewName, placeholder: '新目录名称' })
+          .fontSize(Fs.SECONDARY)
+          .backgroundColor($r('sys.color.background_primary'))
+          .fontColor($r('sys.color.font_primary'))
+          .width('100%')
+          .onChange((value: string) => {
+            this.workspaceBrowserNewName = value;
+          })
+
+        Button('从用户空间导入文件')
+          .fontSize(Fs.CAPTION)
+          .backgroundColor($r('sys.color.background_primary'))
+          .fontColor($r('sys.color.font_primary'))
+          .width('100%')
+          .onClick(() => {
+            this.workspaceBrowserImport();
+          })
 
         Row({ space: Sp.S }) {
           Button('上一级')
