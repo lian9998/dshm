@@ -5,6 +5,11 @@
 > 而 Node 官方已支持 OpenHarmony，源在自己手里最可靠，**并且是唯一能天然满足"不申请 JIT 特殊权限"的形态**
 > （自建时可用 jitless 构建；Electron 运行时的 V8 带 JIT，且其子进程方案依赖 JIT）。
 
+> 2026-12-02：Node v24.4.0 + OpenHarmony 6.1 SDK 实际需要混合 clang 18 工具链
+> （SDK 自带 clang 15.0.4 不支持 V8 12 的 P0634 与 libc++ 15 的范围视图）。
+> 版本矩阵、完整 flag、8 处源码/生成 makefile 补丁与踩坑记录见
+> [HYBRID-CLANG18.md](./HYBRID-CLANG18.md)。
+
 ## 已核实的前提（不要凭记忆改）
 
 | 事实 | 依据 |

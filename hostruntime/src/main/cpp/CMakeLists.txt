@@ -17,12 +17,20 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 #   所以 `libdshhost.so` 必须由 hvigor 自己编译链接，而不是我们编好再拷进去。
 #
 # 代价：CMake 需要 Node 的头文件，由 `tools/node-runtime/sync-node-headers.sh` 同步到
-# `node-headers/`（**已 gitignore**：几十 MB 的三方头文件，字节不进库、方法进库）。
+# `entry/src/main/cpp/node-headers/`（**已 gitignore**：三方头文件不进库）。
 
 set(NATIVE_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 # cpp → main → src → entry → 仓库根；`entry/libs` 是上溯三级
 set(REPO_ROOT ${NATIVE_ROOT}/../../../..)
 set(ENTRY_LIBS ${NATIVE_ROOT}/../../../libs)
+
+# Node 头文件必须与随包 libnode 同版本。entry 侧由 sync-node-headers.sh 同步
+# （gitignored）；这里优先复用它，避免 hostruntime 里那份历史 Node 26 头文件
+# 与 Node 24 的 libnode 混用。旧目录保留作无 entry 时的回退。
+set(NODE_HEADERS_DIR ${REPO_ROOT}/entry/src/main/cpp/node-headers)
+if(NOT EXISTS ${NODE_HEADERS_DIR}/src/node.h)
+  set(NODE_HEADERS_DIR ${NATIVE_ROOT}/node-headers)
+endif()
 
 # 1) 最小探针模块：回答"CMake 路径能否绑定"（见 probe.cpp 与 E30），保留它作为回归证据。
 add_library(entryprobe SHARED probe.cpp)
@@ -33,9 +41,9 @@ add_library(dshhost SHARED
     ${NATIVE_ROOT}/dshhost.cc)
 
 target_include_directories(dshhost PRIVATE
-    ${NATIVE_ROOT}/node-headers/src
-    ${NATIVE_ROOT}/node-headers/v8include
-    ${NATIVE_ROOT}/node-headers/uvinclude)
+    ${NODE_HEADERS_DIR}/src
+    ${NODE_HEADERS_DIR}/v8include
+    ${NODE_HEADERS_DIR}/uvinclude)
 
 # -fno-emulated-tls / -D__MUSL__：与交叉编译 libnode.so.127 时用的口径保持一致。
 # TLS 模型不一致时，与 libnode 的交互会出现难以定位的问题，所以两端必须同口径。
@@ -132,7 +140,7 @@ if(EXISTS ${KOFFI_DIR}/package/src/koffi/CMakeLists.txt)
         ${KOFFI_DIR}/package/vendor/node-addon-api
         ${KOFFI_DIR}/package/vendor/node-api-headers/include
         ${KOFFI_DIR}/trampolines
-        ${NATIVE_ROOT}/node-headers/src)
+        ${NODE_HEADERS_DIR}/src)
     # 宏与选项逐条照抄上游 src/koffi/CMakeLists.txt（NAPI 实验版是 koffi 的硬要求）
     target_compile_definitions(koffi PRIVATE
         FELIX_TARGET=koffi
@@ -215,7 +223,7 @@ if(NOT EXISTS ${SYSTEM_LIBNODE})
 endif()
 if(EXISTS ${SYSTEM_ADDON_SRC} AND EXISTS ${SYSTEM_LIBNODE})
   add_library(system MODULE ${SYSTEM_ADDON_SRC})
-  target_include_directories(system PRIVATE ${NATIVE_ROOT}/node-headers/src)
+  target_include_directories(system PRIVATE ${NODE_HEADERS_DIR}/src)
   target_link_libraries(system PRIVATE ${SYSTEM_LIBNODE})
   message(STATUS "flock（node-addon-system）编入 HSP：libsystem.so ← ${SYSTEM_ADDON_SRC}")
 
@@ -241,7 +249,7 @@ if(EXISTS ${NATIVE_ROOT}/python_runner.cpp)
     message(WARNING "python_runner 跳过：entry/libs/arm64-v8a 缺 libnode（DT_NEEDED 必须有它）")
   else()
     add_library(python_runner SHARED python_runner.cpp)
-    target_include_directories(python_runner PRIVATE ${NATIVE_ROOT}/node-headers/src)
+    target_include_directories(python_runner PRIVATE ${NODE_HEADERS_DIR}/src)
     target_link_libraries(python_runner PRIVATE ${PYRUN_LIBNODE} dl)
     set_target_properties(python_runner PROPERTIES
         LIBRARY_OUTPUT_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}

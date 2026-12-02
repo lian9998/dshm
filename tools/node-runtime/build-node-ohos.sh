@@ -21,7 +21,7 @@ set -euo pipefail
 # （实测踩过：以相对路径调用时整脚本在此处失败）。
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-NODE_VER="${NODE_VER:-v22.23.2}"
+NODE_VER="${NODE_VER:-v24.22.3}"
 # 并行度：默认 nproc，但本机可用内存有限（V8 单个 TU 峰值可达数百 MB），
 # 用 JOBS 显式限制可避免 OOM。例：JOBS=6 bash build-node-ohos.sh
 JOBS="${JOBS:-$(nproc)}"
@@ -88,6 +88,8 @@ fi
 bash "${HERE}/fix-latomic.sh" "${SRC_DIR}"
 bash "${HERE}/fix-cares-ohos-config.sh" "${SRC_DIR}"
 bash "${HERE}/fix-uv-io-uring.sh" "${SRC_DIR}"
+# libc++ 15 gaps (elements_view / keys_view / views::values / make_unique_for_overwrite / uvwasi)
+bash "${HERE}/fix-node-libcxx15.sh" "${SRC_DIR}"
 
 # ── 工具链环境 ──
 # 单一来源：toolchain-env.sh。**不要**在这里另写一份 export。
@@ -107,6 +109,9 @@ echo "[node] configure（dest-os=openharmony dest-cpu=${DEST_CPU} --shared）"
   --shared \
   --prefix="${ROOT}/node-install" \
   2>&1 | tee -a "${BUILD_LOG}"
+
+# 生成的 Makefile 没有 GYPFILES 规则，改 .gyp 不会重生成；归档命令必须在这里改。
+bash "${HERE}/fix-generated-makefiles.sh" "${SRC_DIR}" || true
 
 echo "[node] make -j${JOBS}（V8 很重，预计 30~90 分钟）"
 make -j"${JOBS}" 2>&1 | tee -a "${BUILD_LOG}"
