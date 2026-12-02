@@ -8534,6 +8534,8 @@ struct WebApp {
           src: this.startupWebPrepared ? STARTUP_BLANK_URL : this.launchUrl,
           controller: this.controller
         })
+          /* 2026-12-02：禁用主 WebView 的双指缩放；页面仍按 viewport 自适应。 */
+          .zoomAccess(false)
           .attributeModifier(WEB_CONTEXT_MENU_COMPAT)
           // 沉浸光感·混合承载（2026-11-17）：网页右键/长按菜单由应用侧接管，
           // openMenu 弹带 systemMaterial 的原生菜单（内容相关毛玻璃）。

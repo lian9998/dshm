@@ -7121,6 +7121,8 @@ struct WebApp {
           .javaScriptAccess(true)
           .domStorageAccess(true)
           .fileAccess(false)
+          /* 2026-12-02：禁用主 WebView 的双指缩放；页面仍按 viewport 自适应。 */
+          .zoomAccess(false)
           // ── 目录选择三段式（2026-09-21，见 PICKER_SHIM_JS 注释）──
           // 第 2 段之垫片：javaScriptOnDocumentStart 保证脚本先于页面任何
           // JS 执行（官方文档原文），即先于官方 wire bootstrap → 官方前端
