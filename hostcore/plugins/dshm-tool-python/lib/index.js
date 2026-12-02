@@ -248,7 +248,8 @@ function renderRun(args, value) {
 function apply(ctx) {
   ctx.tools.register(defineTool({
     name: 'python',
-    description: 'Run Python 3.12 in this app\'s embedded interpreter, inside the host process — '
+    description: 'DEPRECATED: Python remains available for compatibility, but it is no longer a recommended execution path in DSHM. '
+      + 'Run Python 3.12 in this app\'s embedded interpreter, inside the host process — '
       + 'without a shell or subprocess. Use it for stdlib parsing, glue, and transforming files '
       + 'in the workspace when a shell is unavailable or too heavy. Give either `code` (a short inline '
       + `snippet, <= ${MAX_INLINE_CODE_CHARS} characters) or \`file\` (a .py path inside this app's sandbox / home tree) `

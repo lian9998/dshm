@@ -51,13 +51,12 @@ The following are required locally; all of them are `.gitignore`d.
 | Artifact | Where it goes | How to obtain |
 |---|---|---|
 | Node 24.22.3 OHOS `libnode.so.137` | `hostruntime/libs/arm64-v8a/` (or `entry/libs` during build) | `node tools/build-node-ohos.sh` with the OHOS SDK/sysroot and hybrid clang 18.1.3; see `tools/node-runtime/` |
-| CPython 3.12.14 musl aarch64 | `hostruntime/.../resfile/toolchain/python/cpython-3.12.14-aarch64-musl.tar.gz` | download (URL below), then `node tools/place-toolchain.mjs` |
-| `libpython3.12.so.1.0` | `hostruntime/libs/arm64-v8a/` | `place-toolchain` extracts it from the CPython archive |
+| Python 3.12.14 + `libpython3.12.so.1.0` | `hostruntime/.../resfile/toolchain/python/` and `hostruntime/libs/arm64-v8a/` | **optional / deprecated**: only for the legacy `python` tool; `place-toolchain` + archive URL below |
 | sharp + 45 libvips libraries | `hostruntime/libs/arm64-v8a/` | `node tools/collect-libvips.mjs` after `pack-core` |
 | DSH core zip | `hostruntime/.../resfile/dsh-core-0.2.3-alpha.2+dshm.1-openharmony-arm64.zip` | `node tools/pack-core.mjs` |
 | HAP/HSP signing profile | DevEco Studio `.sign/` | local DevEco configuration; not tracked |
 
-### CPython archive
+### CPython archive (optional, deprecated)
 
 ```text
 https://github.com/astral-sh/python-build-standalone/releases/download/20260901/cpython-3.12.14%2B20260901-aarch64-unknown-linux-musl-install_only_stripped.tar.gz
@@ -70,7 +69,12 @@ Save it as:
 third_party/python/cpython-3.12.14-aarch64-musl-install_only_stripped.tar.gz
 ```
 
-`place-toolchain.mjs` copies/normalizes it into the HSP and extracts
+**Python is deprecated in DSHM.** The `python` tool remains available for
+compatibility, but it is not a recommended execution path. The CPython archive
+and `libpython` are not required for the Beta core feature set; build them only
+if you intentionally keep the deprecated tool.
+
+`place-toolchain.mjs` copies/normalizes the archive into the HSP and extracts
 `libpython3.12.so.1.0`. The `bin/python3.12` executable is not used by the
 in-process bridge; it need not be exec-able.
 
@@ -93,7 +97,7 @@ node tools/build-node-ohos.sh
 # 2. Core zip (includes all DSHM plugins)
 node tools/pack-core.mjs
 
-# 3. Python stdlib/libpython into the HSP payload
+# 3. Optional only: deprecated Python tool payload
 node tools/place-toolchain.mjs
 
 # 4. sharp/libvips closure into the HSP libs
@@ -122,10 +126,9 @@ dist/
 entry/src/main/cpp/node-headers/
 ```
 
-The largest local artifacts are the Node shared library, the CPython archive,
-the libvips closure, and the packed core zip. They are build inputs/outputs, not
-source. If a CI cache is used, key it by the Node/CPython version and the
-lockfile/recipe.
+The largest local artifacts are the Node shared library, the libvips closure,
+the packed core zip, and (only if enabled) the optional CPython archive.
+They are build inputs/outputs, not source. If a CI cache is used, key it by the Node version and the lockfile/recipe.
 
 ## Beta limitations
 
@@ -141,6 +144,6 @@ lockfile/recipe.
 ## License / third-party
 
 This repository remains under its existing license. Bundled or downloaded
-third-party components keep their own licenses (Node, CPython, libvips/sharp,
-and the DSH packages); do not redistribute binaries without checking those
-terms.
+third-party components keep their own licenses (Node, optional legacy CPython,
+libvips/sharp, and the DSH packages); do not redistribute binaries without
+checking those terms.
