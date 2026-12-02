@@ -917,3 +917,8 @@
 - insert:
     - id: webcompute
       name: '@deepseek-ai/dshm-webcompute'
+
+# 2026-12-02：移除右侧栏 Shell 标签。官方 ui-sidebar-terminal 只负责 UI；
+# 宿主 terminal-controller 保留（无消费者），以后恢复 guest VM 时可只删本行。
+- id: ui-sidebar-terminal
+  disabled: true
