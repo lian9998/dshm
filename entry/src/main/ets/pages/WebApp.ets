@@ -5793,7 +5793,8 @@ struct WebApp {
     /* 桥接契约层（2026-11-16）：必须最先注入，供后续垫片/页面统一调用。 */
     { script: BRIDGE_CONTRACT_JS, scriptRules: ['*'] },
     { script: PICKER_SHIM_JS, scriptRules: ['*'] },
-    { script: DESKTOP_CARRIER_JS, scriptRules: ['*'] },
+    /* 2026-12-02：不再注入 dshDesktop。账号/登录/额度/onboarding 全部不注册；
+     * 设置里的模型走 API key 路径。需要恢复 DeepSeek 账号登录时只加回这一行。 */
     { script: BRAND_SHIM_JS, scriptRules: ['*'] },
     { script: THEME_SHIM_JS, scriptRules: ['*'] },
     { script: OPEN_LINK_SHIM_JS, scriptRules: ['*'] },
