@@ -379,13 +379,24 @@ export class NodeRuntime implements RuntimePort {
        */
       runningLock.createRunningLock('dshm-host-start', runningLock.RunningLockType.BACKGROUND,
         (err: BusinessError, lock: runningLock.RunningLock) => {
-          if (err) {
-            hilog.warn(DOMAIN, TAG, 'startHost：CPU 锁创建失败（不影响启动）：%{public}s', err.message);
+          /*
+           * 没有 RUNNING_LOCK 权限时，部分设备回调的是 (null, undefined) 而不是 err；
+           * 若只判 err，下面 lock.hold 会抛 TypeError 并把整个应用带走（真机实测）。
+           * 运行锁本来就是可选加速，失败必须降级为“不持锁”。
+           */
+          if (err || lock === undefined || lock === null) {
+            const why: string = err ? err.message : 'lock=undefined（权限未授予？）';
+            hilog.warn(DOMAIN, TAG, 'startHost：CPU 锁创建失败（不影响启动）：%{public}s', why);
             return;
           }
-          lock.hold(120000);
-          this.startupLock = lock;
-          hilog.info(DOMAIN, TAG, 'startHost：已持 CPU 锁 120s（RUNNING_LOCK 消费点）');
+          try {
+            lock.hold(120000);
+            this.startupLock = lock;
+            hilog.info(DOMAIN, TAG, 'startHost：已持 CPU 锁 120s（RUNNING_LOCK 消费点）');
+          } catch (e) {
+            const le = e as BusinessError;
+            hilog.warn(DOMAIN, TAG, 'startHost：CPU 锁持有失败（不影响启动）：%{public}s', le.message);
+          }
         });
     } catch (e) {
       const err = e as BusinessError;
