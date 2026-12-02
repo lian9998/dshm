@@ -2821,6 +2821,94 @@ function buildOpenSessionScript(title: string, sessionId: string): string {
   }
 })()`;
 }
+/*
+ * 侧栏菜单收口（2026-12-02）：
+ *   · 隐藏账号菜单里的「登录」；
+ *   · 把「更多」子菜单里的两项（浏览更多插件 / 创建你的插件）提升到父菜单，
+ *     然后隐藏「更多」本身。
+ *
+ * 【为什么用 DOM 垫片】两点都属于上游 React 菜单的内部结构，没有对外 slot；
+ * 这是壳层能做的最后一层。只移动真实 DOM 节点（不 clone），React 的根事件委托
+ * 仍然有效；菜单关闭后上游重新渲染，垫片会在下一次打开时重做。
+ */
+const SIDEBAR_MENU_SHIM_JS: string = `(function () {
+  if (globalThis.__DSHM_SIDEBAR_MENU__) { return; }
+  globalThis.__DSHM_SIDEBAR_MENU__ = true;
+  var MORE = ['更多', 'More', 'Mehr', 'Más', 'Plus', 'その他', 'Ещё'];
+  var LOGIN = ['登录', 'Sign in', 'Sign In', 'ログイン'];
+  var BROWSE = ['浏览更多插件', 'Browse other plugins', 'Browse more plugins'];
+  var CREATE = ['创建你的插件', 'Create your plugin', 'Create a plugin'];
+
+  function textOf(el) {
+    var value = el && el.textContent ? String(el.textContent) : '';
+    return value.replace(/\\s+/g, ' ').trim();
+  }
+  function matches(value, labels) {
+    for (var i = 0; i < labels.length; i += 1) {
+      if (value === labels[i] || value.indexOf(labels[i]) === 0) { return true; }
+    }
+    return false;
+  }
+  function visible(el) {
+    return el && el.getClientRects().length > 0;
+  }
+  function hide(el) {
+    if (el && el.style) {
+      el.style.display = 'none';
+      el.setAttribute('data-dshm-menu-hidden', '');
+    }
+  }
+  function items() {
+    return document.querySelectorAll('[role="menuitem"], [role="menu"] button');
+  }
+  function hideLogin() {
+    var list = items();
+    for (var i = 0; i < list.length; i += 1) {
+      if (matches(textOf(list[i]), LOGIN)) { hide(list[i]); }
+    }
+  }
+  function flattenMore() {
+    var list = items();
+    var more = null;
+    var browse = null;
+    var create = null;
+    for (var i = 0; i < list.length; i += 1) {
+      var el = list[i];
+      var value = textOf(el);
+      if (more === null && matches(value, MORE) && visible(el)) { more = el; }
+      if (matches(value, BROWSE) && visible(el)) { browse = el; }
+      if (matches(value, CREATE) && visible(el)) { create = el; }
+    }
+    if (more === null || browse === null || create === null) { return; }
+    var parent = more.closest('[role="menu"]');
+    var childMenu = browse.closest('[role="menu"]');
+    if (!parent || !childMenu || parent === childMenu) { return; }
+    if (parent.contains(browse) && parent.contains(create)) {
+      hide(more);
+      return;
+    }
+    try {
+      parent.insertBefore(browse, more);
+      parent.insertBefore(create, more);
+      hide(more);
+      console.info('[dshm-ui] promoted plugin actions out of More');
+    } catch (e) {
+      console.info('[dshm-ui] promote failed: ' + (e && e.message ? e.message : e));
+    }
+  }
+  function run() {
+    hideLogin();
+    flattenMore();
+  }
+  try {
+    new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) { /* 无 MutationObserver 时至少跑一次 */ }
+  document.addEventListener('DOMContentLoaded', run);
+  setTimeout(run, 400);
+  setTimeout(run, 1600);
+})();`;
+
+
 const BACK_SHIM_JS: string = `(function () {
   if (globalThis.__DSHM_BACK__) { return; }
   /* 可见浮层的落点：官方设置面板 + react-aria 的 dialog / menu / listbox。 */
@@ -5173,6 +5261,7 @@ struct WebApp {
     { script: MARKET_WIDE_SHIM_JS, scriptRules: ['*'] },
   { script: SETTINGS_SHIM_JS, scriptRules: ['*'] },
     { script: ONBOARDING_SHIM_JS, scriptRules: ['*'] },
+      { script: SIDEBAR_MENU_SHIM_JS, scriptRules: ['*'] },
       { script: BACK_SHIM_JS, scriptRules: ['*'] }
   ];
 
