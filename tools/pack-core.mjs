@@ -4207,6 +4207,37 @@ ${helperAnchor}`;
  *      default 走 assertNever，新错误码会在运行时抛 "unreachable"。
  * 【纪律】与其它 patch 一致：锚点缺失 / 数量不符即 die，不静默跳过。
  */
+/**
+ * 【2026-12-02】移除右侧栏的「更多」入口。
+ *
+ * `dsh-client-ui-entry-customization` 把同一份 `EntryMenuContent` 注入三处：
+ * 左侧栏 panellist、会话标题栏 views、右侧栏 guide。右侧栏的那一份只负责
+ * “浏览更多插件 / 创建你的插件”，没有 shell/文件用途 —— 用户明确要求从右侧栏移除。
+ *
+ * 只摘掉 `sidebar.right.tab.guide.actions` 这一条 register；左侧栏与会话标题栏
+ * 保持原样。上游若改锚点就 die，不静默跳过。
+ */
+function patchEntryCustomizationRightbar() {
+  const file = join(STAGE, 'node_modules', '@deepseek-ai', 'dsh-client-ui-entry-customization', 'lib', 'client.js');
+  if (!existsSync(file)) {
+    die(`右侧栏 More 补丁：找不到 ${file}`);
+  }
+  const MARK = 'DSHM_ENTRY_CUSTOMIZATION_RIGHTBAR_OFF';
+  let text = readFileSync(file, 'utf8');
+  if (text.includes(MARK)) {
+    log('[pack-core]   右侧栏 More：已移除（跳过）');
+    return;
+  }
+  const needle = 'ctx.slots.inject(`sidebar.right.tab.guide.actions`,()=>ctx.slots.register({name:`sidebar.right.tab.guide.actions`,id:`entry-customization`,locale:`entryCustomization`,inject:()=>injected(`rightbar`)},EntryMenuContent))';
+  const hits = text.split(needle).length - 1;
+  if (hits !== 1) {
+    die(`右侧栏 More 补丁：期望 1 处 guide.actions 锚点，实到 ${hits} 处，拒绝静默跳过`);
+  }
+  text = text.replace(needle, `/* ${MARK} */void 0`);
+  writeFileSync(file, text, 'utf8');
+  log('[pack-core]   右侧栏 More：已移除 entry-customization 的 guide.actions 注入');
+}
+
 function patchImageBackendUnavailable() {
   // ── ①② 码表（dsh-attachment 的 bundle 与子路径两份）──
   const codeTables = [
@@ -5507,6 +5538,7 @@ patchFsLocalPermissionHint();
 patchAttachmentLocalLink();
 patchAttachmentLocalCause();
 patchImageBackendUnavailable();
+patchEntryCustomizationRightbar();
 /*
  * 【⑤ 鸿蒙前端/平台兼容补丁】对应 GitCode issue #1（侧边栏资源预览不可用、PDF 预览
  * 报错）与 #2（侧边栏终端 openharmony 被判为不支持），以及 N4（侧栏 files 页签被
