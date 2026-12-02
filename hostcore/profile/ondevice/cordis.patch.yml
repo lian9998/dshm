@@ -236,6 +236,26 @@
   disabled: false
   config:
     defaultPreset: danger-full-access
+    # 2026-12-02：恢复「只读」预设。此表一旦显式给出就替换插件内置的两项
+    # （workspace-write / danger-full-access），所以三项必须齐全。
+    # 只读仍带 approval=ask：端侧没有 OS confinement 后端时，文件写入由
+    # DSH 工具层/审批层兜底，不能把只读说成内核强制。
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+        name: read-only
+        description: 只读取文件，不修改工作区；需要写入时先请求确认。
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+        name: workspace-write
+        description: 在工作区内写入；越界操作需要确认。
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: never
+        name: danger-full-access
+        description: 完全文件访问，不弹出确认。
 # 【P1-2（2026-09-26）】原 file-upload / session-controller / ui-deliverables 三条
 # `disabled: false` 已删：同 attachment-local 一样是 bring-up 期的临时覆盖，
 # 官方 bundle 默认即启用（dsh-web-app 注册这三行且不带 disabled）。留着只是冗余；
