@@ -3812,8 +3812,15 @@ class DshDirectoryPickerBridge {
       this.dispatchResolve(id, null, 'host context unavailable');
       return;
     }
+    /*
+     * 2026-12-02：文件权限面已清零。系统目录选择器返回的是用户目录
+     * （Documents/Download/...），没有持久授权后 Node/ArkTS 都写不进去；
+     * 工作区只能落在应用自己的 Download/<包名> 或沙箱。直接走内置浏览器，
+     * 它只列这两个根，不把用户引到一个注定 EPERM 的路径。
+     */
+    const appOwnedOnly: boolean = true;
     const legacyHandheld: boolean = isHandheldForm() && deviceInfo.sdkApiVersion < 26;
-    if (legacyHandheld || !folderSelectionAvailable()) {
+    if (appOwnedOnly || legacyHandheld || !folderSelectionAvailable()) {
       this.writeDiagMarker('diag-picker-capability-fallback',
         `legacy-handheld=${legacyHandheld ? 'true' : 'false'}; api=${deviceInfo.sdkApiVersion};`
           + ` syscap=${folderSelectionAvailable() ? 'true' : 'false'}`);
