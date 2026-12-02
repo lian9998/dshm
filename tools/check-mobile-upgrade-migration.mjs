@@ -201,19 +201,17 @@ if (existsSync(BETA_PHONE)) {
   check(betaPhone.name === 'phone' && betaPhone.type === 'entry'
     && JSON.stringify(betaPhone.deviceTypes) === JSON.stringify(['phone']),
   'beta HAP 只含 phone entry');
-  check(betaPerms.length === 9 && betaPerms.includes('ohos.permission.READ_PASTEBOARD')
-    && betaPerms.includes('ohos.permission.FILE_ACCESS_PERSIST')
-    && betaPerms.includes('ohos.permission.SET_NETWORK_INFO'),
-  'beta 手机 HAP 保留完整 9 条权限面');
+  check(betaPerms.length === 3 && betaPerms.includes('ohos.permission.READ_PASTEBOARD'),
+  'beta 手机 HAP 保留 3 条权限面');
 }
 if (existsSync(BETA_ENTRY)) {
   const entryModule = JSON.parse(execFileSync('unzip', ['-p', BETA_ENTRY, 'module.json'], { encoding: 'utf8' }));
   const entryPerms = (entryModule.module?.requestPermissions ?? []).map((p) => p.name);
   check(entryModule.app?.bundleName === 'com.dshm.dshmbeta'
     && String(entryModule.app?.versionCode) === '1010007'
-    && entryPerms.length === 17
-    && entryPerms.includes('ohos.permission.SET_NETWORK_INFO'),
-  'beta 桌面/平板 HAP 保留完整 17 条权限面');
+    && entryPerms.length === 8
+    && entryPerms.includes('ohos.permission.WINDOW_TOPMOST'),
+  'beta 桌面/平板 HAP 保留 8 条权限面');
 }
 for (const hap of [BETA_PHONE, BETA_ENTRY]) {
   if (!existsSync(hap)) continue;

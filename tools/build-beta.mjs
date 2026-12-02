@@ -144,7 +144,8 @@ const EXISTING_BETA_UPGRADE = flag('--existing-beta-upgrade');
  * 装完还要用户去「设置 → 应用 → DSHM beta → 全盘文件访问」手动打开，
  * 不是安装即授，也不是"补齐七条目录 ACL 就顺带拿到"。
  */
-const WITH_FULL_DISK = !flag('--no-full-disk');
+/* 2026-12-02：源码权限面已清零，beta 不再注入全盘；--no-full-disk 保留为兼容空开关。 */
+const WITH_FULL_DISK = false;
 
 const TEXT_EDITS = [
   'AppScope/app.json5',
@@ -476,10 +477,7 @@ try {
      * 两条都是 normal、安装即授）。原判据里的 SET_NETWORK_INFO 是历史遗留（手机端
      * 从未真正声明过它，是 module.json5 里那段注释的残留），换成实际存在的两条新权限。
      */
-    if (betaPerms.length !== 9 || !betaPerms.includes('ohos.permission.READ_PASTEBOARD')
-        || !betaPerms.includes('ohos.permission.FILE_ACCESS_PERSIST')
-        || !betaPerms.includes('ohos.permission.GET_NETWORK_INFO')
-        || !betaPerms.includes('ohos.permission.RUNNING_LOCK')) {
+    if (betaPerms.length !== 3 || !betaPerms.includes('ohos.permission.READ_PASTEBOARD')) {
       throw new Error(`beta phone 权限面不完整：${JSON.stringify(betaPerms)}`);
     }
   }
@@ -489,16 +487,13 @@ try {
     /* 2026-11-11：全盘权限已进正式声明（Profile DSHM1109Release 已批），因此恒为 19 条（2026-11-20 新增 WINDOW_TOPMOST）。
      * 2026-11-23 22:40 用户裁决：SET_WINDOW_TOUCH_AREAS 暂不申请，已从 module.json5 移除（回到 19 条）；
      * PetWeb.applyTouchableAreas() 保留，运行期 API 201 自动降级整窗可触。 */
-    const wantEntryPerms = 19;
+    const wantEntryPerms = 8;
     if (entryModule.app?.bundleName !== BETA_BUNDLE
         || String(entryModule.app?.versionCode) !== APP_VERSION_CODE
         || entryModule.app?.buildMode !== 'debug'
         || entryModule.app?.debug !== true
         || entryPerms.length !== wantEntryPerms
-        /* 2026-11-02：SET_NETWORK_INFO 是历史遗留（从未真实声明）；改为实际新增的两条 normal */
-        || !entryPerms.includes('ohos.permission.GET_NETWORK_INFO')
-        || !entryPerms.includes('ohos.permission.RUNNING_LOCK')
-        || !entryPerms.includes('ohos.permission.ACCESS_USER_FULL_DISK')) {
+        || !entryPerms.includes('ohos.permission.WINDOW_TOPMOST')) {
       throw new Error(`beta 桌面/平板 HAP 身份、模式或 ${wantEntryPerms} 条权限面不正确`);
     }
     /* 声明 ≠ 授权：把 profile 未覆盖的 ACL 条目逐条打出来（见 warnUncoveredAcls）。 */
@@ -605,8 +600,8 @@ Side-load directories (local hdc / installer):
   phone:  手机（phone）
 
 Label: ${BETA_LABEL}
-Permissions: entry=19 (same declarations as formal, including ACCESS_USER_FULL_DISK + WINDOW_TOPMOST), phone=9.
-${WITH_FULL_DISK ? `Full disk: declared in entry only. It is system_basic + manual_settings +
+Permissions: entry=8 (native execution + WINDOW_TOPMOST), phone=3 (INTERNET, STORE_PERSISTENT_DATA, READ_PASTEBOARD).
+${WITH_FULL_DISK ? `Full disk: not declared. It is system_basic + manual_settings +
   deviceTypes=[2in1] => after install, enable it manually in
   Settings > Apps > ${BETA_LABEL} > full disk file access. Declaring it does not
   grant it; the debug profile only lists 2 allowed-acls (see build log WARN).
